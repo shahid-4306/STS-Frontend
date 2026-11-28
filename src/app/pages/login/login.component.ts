@@ -681,7 +681,7 @@ import { ToastService } from '../../services/toast.service';
               <div class="form-group">
                 <div class="label-row">
                   <label for="login-password">Password</label>
-                  <a class="forgot-link" (click)="forgot()">Forgot password?</a>
+                  <!-- <a class="forgot-link" (click)="forgot()">Forgot password?</a> -->
                 </div>
                 <div class="input-wrapper">
                   <div class="input-icon-box">
