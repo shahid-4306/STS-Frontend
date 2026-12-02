@@ -14,6 +14,7 @@ import { ToastService } from '../../services/toast.service';
       :host {
         display: block;
         font-family:
+        
           'Inter',
           -apple-system,
           BlinkMacSystemFont,

@@ -860,7 +860,15 @@ tbody tr:hover {
 html,
 body {
   max-width: 100%;
+}
+html {
   overflow-x: hidden;
+}
+/* `clip` hides sideways overflow WITHOUT turning <body> into its own scroll
+   container (overflow-x:hidden did, which breaks position:sticky headers). */
+body {
+  overflow-x: hidden;
+  overflow-x: clip;
 }
 img,
 svg {
@@ -978,4 +986,20 @@ tr.total-row td {
 }
 tr.total-row td {
   border-top: 2px solid var(--ink, #222);
+}
+
+/* ---- UI consistency: equal control heights in every toolbar, smooth wide tables ---- */
+.toolbar input[type="text"],
+.toolbar input[type="search"],
+.toolbar input[type="date"],
+.toolbar select {
+  min-height: 38px;
+  box-sizing: border-box;
+}
+.table-wrap {
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+}
+.kpi-grid > .kpi {
+  min-width: 0;
 }
