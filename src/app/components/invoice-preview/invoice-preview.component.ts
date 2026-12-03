@@ -167,7 +167,11 @@ import { ToastService } from '../../services/toast.service';
                 <span>Grand Total</span
                 ><span class="v">{{ fmtMoney(bill.grandTotal) }}</span>
               </div>
-              <div class="summary-line total" *ngFor="let r of receivedLines">
+              <div
+                class="summary-line total"
+                *ngFor="let r of receivedLines"
+                style="border-top:none;margin-top:0;padding-top:8px;"
+              >
                 <span style="white-space:nowrap;"
                   >Received Amount<ng-container *ngIf="r.date">
                     ({{ fmtDate(r.date) }})</ng-container
