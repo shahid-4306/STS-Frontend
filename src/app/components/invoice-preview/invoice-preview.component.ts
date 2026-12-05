@@ -170,7 +170,7 @@ import { ToastService } from '../../services/toast.service';
               <div
                 class="summary-line total"
                 *ngFor="let r of receivedLines"
-                style="border-top:none;margin-top:0;padding-top:8px;font-size:13px;"
+                style="border-top:none;margin-top:0;padding-top:8px;font-size:14px;"
               >
                 <span style="white-space:nowrap;"
                   >Received Amount<ng-container *ngIf="r.date">
