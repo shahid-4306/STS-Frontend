@@ -129,7 +129,7 @@ import { ToastService } from '../../services/toast.service';
               </tbody>
             </table>
 
-            <div style="max-width:320px;margin-left:auto;">
+            <div style="max-width:400px;margin-left:auto;">
               <div class="summary-line">
                 <span>Subtotal</span
                 ><span class="v">{{ fmtMoney(bill.subtotal) }}</span>
@@ -170,7 +170,7 @@ import { ToastService } from '../../services/toast.service';
               <div
                 class="summary-line total"
                 *ngFor="let r of receivedLines"
-                style="border-top:none;margin-top:0;padding-top:8px;font-size:14px;"
+                style="border-top:none;margin-top:0;padding-top:8px;font-size:15px;"
               >
                 <span style="white-space:nowrap;"
                   >Received Amount<ng-container *ngIf="r.date">
