@@ -173,7 +173,7 @@ import { ToastService } from '../../services/toast.service';
                 style="border-top:none;margin-top:0;padding-top:8px;"
               >
                 <span style="white-space:nowrap;"
-                  >Received Amount<span *ngIf="r.date" style="font-size:11px;">
+                  >Received Amount<span *ngIf="r.date" style="font-size:12px;">
                     ({{ fmtDate(r.date) }})</span
                   ></span
                 ><span class="v">{{ fmtMoney(r.amount) }}</span>
