@@ -2031,12 +2031,12 @@ const INVOICE_LOGO =
                     class="brand-title"
                     style="font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-weight:700;letter-spacing:-0.02em;color:#1d1d1f;margin:0;"
                   >
-                    Tanveer Factory
+                    TANVEER INDUSTRIES
                   </h2>
                   <p
                     style="font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-weight:500;letter-spacing:0.01em;color:#6e6e73;margin:2px 0 0;"
                   >
-                    Bill Manage &amp; Customer Ledger
+                    Manufacturing | Quality | Trust
                   </p>
                 </div>
               </div>
