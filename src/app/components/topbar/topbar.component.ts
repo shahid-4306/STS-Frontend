@@ -1,4 +1,4 @@
-// import { Component, OnInit } from '@angular/core';
+// import { Component, ElementRef, HostListener, OnInit } from '@angular/core';
 // import { CommonModule } from '@angular/common';
 // import { FormsModule } from '@angular/forms';
 // import { Router, NavigationEnd } from '@angular/router';
@@ -42,6 +42,10 @@
 //     title: 'Monthly Records',
 //     crumb: 'Customer purchases, payments & balances by month',
 //   },
+//   '/daily-history': {
+//     title: 'Daily Customer History',
+//     crumb: 'Day-by-day purchases, payments & balance for one customer',
+//   },
 // };
 
 // @Component({
@@ -50,33 +54,69 @@
 //   imports: [CommonModule, FormsModule],
 //   styles: [
 //     `
+//       /* The header is pinned by the <app-topbar> host (see app-shell); this
+//          makes the same true if the component is ever used on its own. */
+//       :host {
+//         display: block;
+//         position: sticky;
+//         top: 0;
+//         z-index: 30;
+//       }
 //       .topbar {
+//         position: relative;
 //         background: var(--white);
 //         border-bottom: 1px solid var(--line);
-//         padding: 14px 26px;
+//         box-shadow: 0 1px 0 rgba(27, 33, 48, 0.04);
+//         min-height: 68px;
+//         padding: 10px 26px;
 //         display: flex;
 //         align-items: center;
 //         justify-content: space-between;
 //         gap: 20px;
-//         position: sticky;
-//         top: 0;
-//         z-index: 20;
 //       }
 //       .topbar h2 {
 //         font-family: var(--font-display);
 //         font-size: 19px;
 //         font-weight: 600;
+//         line-height: 1.25;
+//         white-space: nowrap;
+//         overflow: hidden;
+//         text-overflow: ellipsis;
 //       }
 //       .topbar .crumbs {
 //         font-size: 11.5px;
 //         color: var(--ink-faint);
 //         margin-top: 2px;
+//         white-space: nowrap;
+//         overflow: hidden;
+//         text-overflow: ellipsis;
 //       }
 //       .topbar-left {
 //         display: flex;
 //         align-items: center;
 //         gap: 12px;
 //         min-width: 0;
+//         flex: 1 1 auto;
+//       }
+//       .topbar-left > div:last-child {
+//         min-width: 0;
+//       }
+//       .notif-wrap {
+//         position: relative;
+//         flex-shrink: 0;
+//       }
+//       .notif-panel {
+//         position: absolute;
+//         right: 0;
+//         top: calc(100% + 10px);
+//         width: 320px;
+//         max-width: calc(100vw - 24px);
+//         background: var(--white);
+//         border: 1px solid var(--line);
+//         border-radius: 6px;
+//         box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18);
+//         z-index: 60;
+//         overflow: hidden;
 //       }
 //       .hamburger {
 //         display: none;
@@ -95,10 +135,13 @@
 //         display: flex;
 //         align-items: center;
 //         gap: 14px;
+//         flex: 0 1 auto;
+//         min-width: 0;
 //       }
 //       .search-box {
 //         position: relative;
 //         width: 280px;
+//         min-width: 0;
 //       }
 //       .search-box input {
 //         width: 100%;
@@ -153,24 +196,47 @@
 //         .hamburger {
 //           display: flex;
 //         }
+//         .topbar {
+//           padding: 10px 18px;
+//           gap: 12px;
+//         }
 //         .search-box {
-//           width: 100%;
+//           width: 200px;
 //         }
 //       }
+//       /* Phones: keep everything on ONE row so the pinned header stays slim. */
 //       @media (max-width: 640px) {
 //         .topbar {
-//           padding: 12px 14px;
-//           flex-wrap: wrap;
+//           min-height: 58px;
+//           padding: 8px 12px;
+//           gap: 10px;
+//           flex-wrap: nowrap;
 //         }
 //         .topbar h2 {
-//           font-size: 16px;
+//           font-size: 15px;
+//         }
+//         .topbar .crumbs {
+//           display: none;
+//         }
+//         .topbar-left {
+//           flex: 0 1 auto;
+//           max-width: 46%;
 //         }
 //         .topbar-right {
-//           width: 100%;
-//           order: 3;
+//           flex: 1 1 0;
+//           gap: 10px;
 //         }
 //         .search-box {
-//           flex: 1;
+//           flex: 1 1 0;
+//           width: auto;
+//         }
+//         .notif-panel {
+//           position: fixed;
+//           right: 12px;
+//           left: 12px;
+//           top: 62px;
+//           width: auto;
+//           max-width: none;
 //         }
 //       }
 //     `,
@@ -200,29 +266,28 @@
 //             (keydown.enter)="runSearch()"
 //           />
 //         </div>
-//         <div class="bell" (click)="toggleDropdown()">
-//           <i class="fa-solid fa-bell"></i
-//           ><span class="dot" *ngIf="hasUnread"></span>
-//         </div>
-//       </div>
-//     </div>
-
-//     <div
-//       class="dropdown"
-//       *ngIf="showDropdown"
-//       style="position:absolute;right:26px;top:60px;width:320px;max-width:90vw;background:var(--white);border:1px solid var(--line);border-radius:6px;box-shadow:0 20px 50px rgba(0,0,0,.18);z-index:60;overflow:hidden;"
-//     >
-//       <div class="dropdown-head">
-//         <span>Notifications</span>
-//         <button class="link-btn" (click)="markAllRead()">Mark all read</button>
-//       </div>
-//       <div class="notif-list">
-//         <div class="notif-item" *ngFor="let n of notifications">
-//           {{ n.message }}
-//           <div class="t">{{ fmtDateTime(n.createdAt) }}</div>
-//         </div>
-//         <div class="notif-item muted" *ngIf="!notifications.length">
-//           No notifications yet.
+//         <div class="notif-wrap">
+//           <div class="bell" (click)="toggleDropdown()">
+//             <i class="fa-solid fa-bell"></i
+//             ><span class="dot" *ngIf="hasUnread"></span>
+//           </div>
+//           <div class="notif-panel" *ngIf="showDropdown">
+//             <div class="dropdown-head">
+//               <span>Notifications</span>
+//               <button class="link-btn" (click)="markAllRead()">
+//                 Mark all read
+//               </button>
+//             </div>
+//             <div class="notif-list">
+//               <div class="notif-item" *ngFor="let n of notifications">
+//                 {{ n.message }}
+//                 <div class="t">{{ fmtDateTime(n.createdAt) }}</div>
+//               </div>
+//               <div class="notif-item muted" *ngIf="!notifications.length">
+//                 No notifications yet.
+//               </div>
+//             </div>
+//           </div>
 //         </div>
 //       </div>
 //     </div>
@@ -306,7 +371,19 @@
 //     private notificationService: NotificationService,
 //     private searchService: SearchService,
 //     public layout: LayoutService,
+//     private host: ElementRef<HTMLElement>,
 //   ) {}
+
+//   /** Clicking anywhere outside the header closes the notifications panel. */
+//   @HostListener('document:mousedown', ['$event'])
+//   onDocumentMouseDown(e: MouseEvent): void {
+//     if (
+//       this.showDropdown &&
+//       !this.host.nativeElement.contains(e.target as Node)
+//     ) {
+//       this.showDropdown = false;
+//     }
+//   }
 
 //   ngOnInit(): void {
 //     this.updateMeta(this.router.url);
@@ -400,6 +477,34 @@ const PAGE_META: Record<string, { title: string; crumb: string }> = {
   '/monthly': {
     title: 'Monthly Records',
     crumb: 'Customer purchases, payments & balances by month',
+  },
+  '/suppliers': {
+    title: 'Suppliers',
+    crumb: 'Supplier records, arrears & advance ledger',
+  },
+  '/purchase-accounts': {
+    title: 'Purchase Accounts',
+    crumb: 'Our accounts and supplier accounts used for payments',
+  },
+  '/purchase-entry': {
+    title: 'Purchase Entry',
+    crumb: 'Record a purchase from a supplier',
+  },
+  '/purchase-daily': {
+    title: 'Daily Purchases',
+    crumb: 'Purchases and payments for one day',
+  },
+  '/purchase-history': {
+    title: 'Purchase Billing History',
+    crumb: 'All purchase invoices',
+  },
+  '/purchase-payments': {
+    title: 'Purchase Payments',
+    crumb: 'All payments made to suppliers',
+  },
+  '/purchase-reports': {
+    title: 'Purchase Reports',
+    crumb: 'Purchase analytics',
   },
   '/daily-history': {
     title: 'Daily Customer History',
