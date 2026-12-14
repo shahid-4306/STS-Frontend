@@ -1,231 +1,3 @@
-// import { Component, OnInit } from '@angular/core';
-// import { CommonModule } from '@angular/common';
-// import { Router } from '@angular/router';
-// import { DashboardService } from '../../services/dashboard.service';
-// import {
-//   MonthlyRecordService,
-//   currentMonthKey,
-//   monthLabel,
-// } from '../../services/monthly-record.service';
-// import { DashboardSummary, MonthlyTotals } from '../../models';
-// import { fmtDate, fmtMoney } from '../../shared/format.util';
-
-// @Component({
-//   selector: 'app-dashboard',
-//   standalone: true,
-//   imports: [CommonModule],
-//   template: `
-//     <div *ngIf="loading" class="empty-state">
-//       <div class="ic"><i class="fa-solid fa-gauge-high"></i></div>
-//       Loading dashboard…
-//     </div>
-
-//     <ng-container *ngIf="!loading && summary as s">
-//       <div class="kpi-grid">
-//         <div class="kpi">
-//           <div class="lbl">Total Customers</div>
-//           <div class="val">{{ s.totalCustomers }}</div>
-//           <div class="sub">registered accounts</div>
-//         </div>
-//         <div class="kpi alt">
-//           <div class="lbl">Total Products</div>
-//           <div class="val">{{ s.totalProducts }}</div>
-//           <div class="sub">active catalogue items</div>
-//         </div>
-//         <div class="kpi">
-//           <div class="lbl">Total Bills</div>
-//           <div class="val">{{ s.totalBills }}</div>
-//           <div class="sub">invoices generated</div>
-//         </div>
-//         <div class="kpi good">
-//           <div class="lbl">Total Sales</div>
-//           <div class="val">{{ fmtMoney(s.totalSales) }}</div>
-//           <div class="sub">lifetime grand totals</div>
-//         </div>
-//         <div class="kpi warn">
-//           <div class="lbl">Outstanding Balance</div>
-//           <div class="val">{{ fmtMoney(s.totalOutstanding) }}</div>
-//           <div class="sub">unpaid across all bills</div>
-//         </div>
-//         <div class="kpi">
-//           <div class="lbl">Today's Sales</div>
-//           <div class="val">{{ fmtMoney(s.todaySales) }}</div>
-//           <div class="sub">{{ todayLabel }}</div>
-//         </div>
-//         <div class="kpi alt">
-//           <div class="lbl">Monthly Sales</div>
-//           <div class="val">{{ fmtMoney(s.monthlySales) }}</div>
-//           <div class="sub">{{ monthLabel }}</div>
-//         </div>
-//       </div>
-
-//       <div class="panel" *ngIf="monthly">
-//         <div class="panel-head">
-//           <h3>Monthly Customer Records — {{ monthlyLabel }}</h3>
-//           <span class="link-btn" (click)="router.navigate(['/monthly'])"
-//             >Open <i class="fa-solid fa-arrow-right"></i
-//           ></span>
-//         </div>
-//         <div class="panel-body pad">
-//           <div
-//             class="kpi-grid"
-//             style="margin-bottom:0;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));"
-//           >
-//             <div class="kpi">
-//               <div class="lbl">Customers</div>
-//               <div class="val">{{ monthly.customers }}</div>
-//               <div class="sub">records this month</div>
-//             </div>
-//             <div class="kpi alt">
-//               <div class="lbl">Purchases</div>
-//               <div class="val">{{ fmtMoney(monthly.purchases) }}</div>
-//               <div class="sub">goods bought</div>
-//             </div>
-//             <div class="kpi good">
-//               <div class="lbl">Payments Received</div>
-//               <div class="val">{{ fmtMoney(monthly.paymentsReceived) }}</div>
-//               <div class="sub">sent by customers</div>
-//             </div>
-//             <div class="kpi warn">
-//               <div class="lbl">Remaining Balance</div>
-//               <div class="val">{{ fmtMoney(monthly.remainingBalance) }}</div>
-//               <div class="sub">incl. carried forward</div>
-//             </div>
-//           </div>
-//         </div>
-//       </div>
-
-//       <div class="grid-2">
-//         <div class="panel">
-//           <div class="panel-head">
-//             <h3>Recent Bills</h3>
-//             <span
-//               class="link-btn"
-//               (click)="router.navigate(['/billinghistory'])"
-//               >View all <i class="fa-solid fa-arrow-right"></i
-//             ></span>
-//           </div>
-//           <div class="panel-body">
-//             <div class="table-wrap">
-//               <table>
-//                 <thead>
-//                   <tr>
-//                     <th>Bill #</th>
-//                     <th>Customer</th>
-//                     <th>Date</th>
-//                     <th class="right">Grand Total</th>
-//                     <th>Status</th>
-//                   </tr>
-//                 </thead>
-//                 <tbody>
-//                   <tr *ngFor="let b of s.recentBills">
-//                     <td class="num">{{ b.displayId }}</td>
-//                     <td>{{ customerName(b) }}</td>
-//                     <td>{{ fmtDate(b.date) }}</td>
-//                     <td class="right num">{{ fmtMoney(b.grandTotal) }}</td>
-//                     <td>
-//                       <span
-//                         class="badge badge-paid"
-//                         *ngIf="b.remainingBalance <= 0"
-//                         >Paid</span
-//                       >
-//                       <span
-//                         class="badge badge-partial"
-//                         *ngIf="b.remainingBalance > 0 && b.receivedAmount > 0"
-//                         >Partial</span
-//                       >
-//                       <span
-//                         class="badge badge-due"
-//                         *ngIf="b.remainingBalance > 0 && b.receivedAmount <= 0"
-//                         >Due</span
-//                       >
-//                     </td>
-//                   </tr>
-//                   <tr class="empty-row" *ngIf="!s.recentBills.length">
-//                     <td colspan="5">
-//                       No bills yet — create your first invoice.
-//                     </td>
-//                   </tr>
-//                 </tbody>
-//               </table>
-//             </div>
-//           </div>
-//         </div>
-
-//         <div class="panel">
-//           <div class="panel-head">
-//             <h3>Recent Customers</h3>
-//             <span class="link-btn" (click)="router.navigate(['/customers'])"
-//               >View all <i class="fa-solid fa-arrow-right"></i
-//             ></span>
-//           </div>
-//           <div class="panel-body">
-//             <div class="table-wrap">
-//               <table>
-//                 <thead>
-//                   <tr>
-//                     <th>Name</th>
-//                     <th>City</th>
-//                     <th>Added</th>
-//                   </tr>
-//                 </thead>
-//                 <tbody>
-//                   <tr *ngFor="let c of s.recentCustomers">
-//                     <td>{{ c.fullName }}</td>
-//                     <td>{{ c.city }}</td>
-//                     <td>{{ fmtDate(c.createdAt) }}</td>
-//                   </tr>
-//                   <tr class="empty-row" *ngIf="!s.recentCustomers.length">
-//                     <td colspan="3">No customers yet.</td>
-//                   </tr>
-//                 </tbody>
-//               </table>
-//             </div>
-//           </div>
-//         </div>
-//       </div>
-//     </ng-container>
-//   `,
-// })
-// export class DashboardComponent implements OnInit {
-//   summary: DashboardSummary | null = null;
-//   monthly: MonthlyTotals | null = null;
-//   loading = true;
-//   fmtMoney = fmtMoney;
-//   fmtDate = fmtDate;
-//   todayLabel = new Date().toLocaleDateString('en-GB', { weekday: 'long' });
-//   monthLabel = new Date().toLocaleDateString('en-GB', {
-//     month: 'long',
-//     year: 'numeric',
-//   });
-//   monthlyLabel = monthLabel(currentMonthKey());
-
-//   constructor(
-//     private dashboardService: DashboardService,
-//     private monthlyService: MonthlyRecordService,
-//     public router: Router,
-//   ) {}
-
-//   ngOnInit(): void {
-//     this.monthlyService.list(currentMonthKey()).subscribe({
-//       next: (res) => (this.monthly = res.data?.totals || null),
-//       error: () => (this.monthly = null),
-//     });
-//     this.dashboardService.getSummary().subscribe({
-//       next: (res) => {
-//         this.summary = res.data;
-//         this.loading = false;
-//       },
-//       error: () => {
-//         this.loading = false;
-//       },
-//     });
-//   }
-
-//   customerName(bill: any): string {
-//     return bill.customerId?.fullName || '—';
-//   }
-// }
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -241,7 +13,7 @@ import { DashboardSummary, MonthlyTotals } from '../../models';
 import { fmtDate, fmtMoney } from '../../shared/format.util';
 
 type BillFilter = 'all' | 'paid' | 'partial' | 'due';
-type Tone = 'navy' | 'amber' | 'green' | 'rust';
+type Tone = 'blue' | 'orange' | 'green' | 'deep';
 
 /** one clickable summary card at the top of the dashboard */
 interface Kpi {
@@ -262,6 +34,24 @@ interface Kpi {
     `
       :host {
         display: block;
+        /* STS logo colour scheme: blue + orange (+ green for "paid", the one extra colour) */
+        --brand-blue: #0b63c9;
+        --brand-blue-deep: #0a4fa3;
+        --brand-blue-dark: #0b2a55;
+        --brand-orange: #ff6a00;
+        --brand-orange-deep: #e05a00;
+        --brand-orange-light: #ff9a4d;
+        --brand-cream: #f3e4d2;
+        --ok: #1f9d6b;
+        --t-ink: #12253f;
+        --t-soft: #4d5f78;
+        --t-faint: #7b8aa0;
+        --t-line: #d8e2f0;
+        --t-line-soft: #e8eef7;
+        --t-paper: #f5f8fd;
+        --t-paper2: #e9f0fa;
+        --t-shadow:
+          0 1px 3px rgba(11, 42, 85, 0.08), 0 8px 20px rgba(11, 42, 85, 0.06);
       }
 
       /* ---------- hero ---------- */
@@ -274,21 +64,15 @@ interface Kpi {
         margin-bottom: 20px;
         border-radius: 12px;
         color: #fff;
-        background:
-          radial-gradient(
-            circle at 92% 0%,
-            rgba(221, 165, 63, 0.35),
-            transparent 45%
-          ),
-          linear-gradient(135deg, var(--navy), var(--navy-3));
-        box-shadow: var(--shadow);
+        background: var(--brand-blue-deep);
+        box-shadow: var(--t-shadow);
       }
       .hero .eyebrow {
         font-size: 12px;
         font-weight: 700;
         letter-spacing: 0.8px;
         text-transform: uppercase;
-        color: var(--amber-2);
+        color: rgba(255, 255, 255, 0.8);
       }
       .hero h2 {
         margin: 4px 0 2px;
@@ -330,16 +114,16 @@ interface Kpi {
         transform: translateY(-1px);
       }
       .hbtn:focus-visible {
-        outline: 2px solid var(--amber-2);
+        outline: 2px solid #fff;
         outline-offset: 2px;
       }
       .hbtn.primary {
-        background: var(--amber);
-        border-color: var(--amber);
+        background: var(--brand-orange);
+        border-color: var(--brand-orange);
       }
       .hbtn.primary:hover {
-        background: var(--amber-deep);
-        border-color: var(--amber-deep);
+        background: var(--brand-orange-deep);
+        border-color: var(--brand-orange-deep);
       }
       .hbtn.icon {
         padding: 9px 11px;
@@ -373,9 +157,9 @@ interface Kpi {
         gap: 4px;
         padding: 16px 18px 14px;
         background: var(--white);
-        border: 1px solid var(--line);
+        border: 1px solid var(--t-line);
         border-radius: 10px;
-        box-shadow: var(--shadow);
+        box-shadow: var(--t-shadow);
         overflow: hidden;
         transition:
           transform 0.18s,
@@ -394,27 +178,27 @@ interface Kpi {
       .stat:hover {
         transform: translateY(-3px);
         border-color: var(--tone);
-        box-shadow: 0 10px 24px rgba(27, 33, 48, 0.12);
+        box-shadow: 0 10px 24px rgba(11, 42, 85, 0.16);
       }
       .stat:focus-visible {
-        outline: 2px solid var(--amber);
+        outline: 2px solid var(--brand-orange);
         outline-offset: 2px;
       }
-      .stat.navy {
-        --tone: var(--navy-3);
-        --tone-bg: rgba(49, 59, 87, 0.1);
+      .stat.blue {
+        --tone: var(--brand-blue);
+        --tone-bg: rgba(11, 99, 201, 0.1);
       }
-      .stat.amber {
-        --tone: var(--amber);
-        --tone-bg: rgba(193, 131, 43, 0.14);
+      .stat.orange {
+        --tone: var(--brand-orange);
+        --tone-bg: rgba(255, 106, 0, 0.14);
       }
       .stat.green {
-        --tone: var(--green);
-        --tone-bg: rgba(46, 122, 86, 0.12);
+        --tone: var(--ok);
+        --tone-bg: rgba(31, 157, 107, 0.12);
       }
-      .stat.rust {
-        --tone: var(--rust);
-        --tone-bg: rgba(168, 67, 42, 0.12);
+      .stat.deep {
+        --tone: var(--brand-orange-deep);
+        --tone-bg: rgba(224, 90, 0, 0.12);
       }
       .stat .top {
         display: flex;
@@ -426,7 +210,7 @@ interface Kpi {
         font-weight: 700;
         letter-spacing: 0.6px;
         text-transform: uppercase;
-        color: var(--ink-soft);
+        color: var(--t-soft);
       }
       .stat .ico {
         width: 34px;
@@ -442,13 +226,13 @@ interface Kpi {
         font-family: var(--font-mono);
         font-size: 25px;
         font-weight: 700;
-        color: var(--ink);
+        color: var(--t-ink);
         line-height: 1.2;
         margin-top: 6px;
       }
       .stat .sub {
         font-size: 12px;
-        color: var(--ink-faint);
+        color: var(--t-faint);
       }
       .stat .go {
         position: absolute;
@@ -470,9 +254,9 @@ interface Kpi {
       /* ---------- cards ---------- */
       .card {
         background: var(--white);
-        border: 1px solid var(--line);
+        border: 1px solid var(--t-line);
         border-radius: 10px;
-        box-shadow: var(--shadow);
+        box-shadow: var(--t-shadow);
         overflow: hidden;
         margin-bottom: 20px;
       }
@@ -481,8 +265,8 @@ interface Kpi {
         align-items: center;
         gap: 12px;
         padding: 14px 20px;
-        border-bottom: 1px solid var(--line-soft);
-        background: var(--paper);
+        border-bottom: 1px solid var(--t-line-soft);
+        background: var(--t-paper);
         flex-wrap: wrap;
       }
       .card-head h3 {
@@ -493,7 +277,7 @@ interface Kpi {
         gap: 9px;
       }
       .card-head h3 i {
-        color: var(--amber);
+        color: var(--brand-orange);
       }
       .card-head .push {
         margin-left: auto;
@@ -503,13 +287,13 @@ interface Kpi {
         cursor: pointer;
         font-size: 12.5px;
         font-weight: 700;
-        color: var(--amber-deep);
+        color: var(--brand-orange-deep);
       }
       .open:hover {
         text-decoration: underline;
       }
       .open:focus-visible {
-        outline: 2px solid var(--amber);
+        outline: 2px solid var(--brand-orange);
         outline-offset: 3px;
         border-radius: 3px;
       }
@@ -526,21 +310,21 @@ interface Kpi {
       .tile {
         padding: 12px 14px;
         border-radius: 8px;
-        border: 1px solid var(--line-soft);
-        background: var(--paper);
+        border: 1px solid var(--t-line-soft);
+        background: var(--t-paper);
         border-left: 4px solid var(--tone);
       }
-      .tile.navy {
-        --tone: var(--navy-3);
+      .tile.blue {
+        --tone: var(--brand-blue);
       }
-      .tile.amber {
-        --tone: var(--amber);
+      .tile.orange {
+        --tone: var(--brand-orange);
       }
       .tile.green {
-        --tone: var(--green);
+        --tone: var(--ok);
       }
-      .tile.rust {
-        --tone: var(--rust);
+      .tile.deep {
+        --tone: var(--brand-orange-deep);
       }
       .tile small {
         display: block;
@@ -548,7 +332,7 @@ interface Kpi {
         font-weight: 700;
         letter-spacing: 0.5px;
         text-transform: uppercase;
-        color: var(--ink-soft);
+        color: var(--t-soft);
       }
       .tile b {
         display: block;
@@ -558,7 +342,7 @@ interface Kpi {
       }
       .tile span {
         font-size: 11.5px;
-        color: var(--ink-faint);
+        color: var(--t-faint);
       }
       .cmp {
         margin-top: 16px;
@@ -568,23 +352,23 @@ interface Kpi {
         justify-content: space-between;
         font-size: 12.5px;
         margin-bottom: 6px;
-        color: var(--ink-soft);
+        color: var(--t-soft);
       }
       .cmp .row b {
         font-family: var(--font-mono);
-        color: var(--ink);
+        color: var(--t-ink);
       }
       .bar {
         height: 10px;
         border-radius: 99px;
-        background: var(--paper-2);
+        background: var(--t-paper2);
         overflow: hidden;
       }
       .bar > i {
         display: block;
         height: 100%;
         border-radius: 99px;
-        background: linear-gradient(90deg, var(--green), #46a07a);
+        background: var(--brand-blue);
         transition: width 0.6s ease;
       }
 
@@ -602,23 +386,23 @@ interface Kpi {
         border-radius: 99px;
         font-size: 12.5px;
         font-weight: 600;
-        color: var(--ink-soft);
+        color: var(--t-soft);
         background: var(--white);
-        border: 1px solid var(--line);
+        border: 1px solid var(--t-line);
         transition: all 0.15s;
       }
       .chip:hover {
-        border-color: var(--navy-3);
-        color: var(--ink);
+        border-color: var(--brand-blue);
+        color: var(--t-ink);
       }
       .chip:focus-visible {
-        outline: 2px solid var(--amber);
+        outline: 2px solid var(--brand-orange);
         outline-offset: 2px;
       }
       .chip.on {
-        background: var(--navy);
+        background: var(--brand-blue-dark);
         color: #fff;
-        border-color: var(--navy);
+        border-color: var(--brand-blue-dark);
       }
       .chip em {
         font-style: normal;
@@ -638,20 +422,20 @@ interface Kpi {
         top: 50%;
         transform: translateY(-50%);
         font-size: 12px;
-        color: var(--ink-faint);
+        color: var(--t-faint);
       }
       .search input {
         width: 100%;
         box-sizing: border-box;
         padding: 7px 10px 7px 30px;
-        border: 1.5px solid var(--line);
+        border: 1.5px solid var(--t-line);
         border-radius: 8px;
         background: var(--white);
       }
       .search input:focus {
         outline: none;
-        border-color: var(--amber);
-        box-shadow: 0 0 0 3px rgba(193, 131, 43, 0.18);
+        border-color: var(--brand-orange);
+        box-shadow: 0 0 0 3px rgba(255, 106, 0, 0.18);
       }
 
       /* ---------- tables / lists ---------- */
@@ -660,18 +444,18 @@ interface Kpi {
         transition: background 0.12s;
       }
       tbody tr.clickable:hover {
-        background: var(--paper);
+        background: var(--t-paper);
       }
       tbody tr.clickable:focus-visible {
-        outline: 2px solid var(--amber);
+        outline: 2px solid var(--brand-orange);
         outline-offset: -2px;
       }
       .foot {
         padding: 10px 20px;
         font-size: 12px;
-        color: var(--ink-faint);
-        border-top: 1px solid var(--line-soft);
-        background: var(--paper);
+        color: var(--t-faint);
+        border-top: 1px solid var(--t-line-soft);
+        background: var(--t-paper);
       }
       .cust {
         all: unset;
@@ -682,14 +466,14 @@ interface Kpi {
         gap: 12px;
         width: 100%;
         padding: 11px 20px;
-        border-bottom: 1px solid var(--line-soft);
+        border-bottom: 1px solid var(--t-line-soft);
         transition: background 0.12s;
       }
       .cust:hover {
-        background: var(--paper);
+        background: var(--t-paper);
       }
       .cust:focus-visible {
-        outline: 2px solid var(--amber);
+        outline: 2px solid var(--brand-orange);
         outline-offset: -2px;
       }
       .cust:last-child {
@@ -705,7 +489,7 @@ interface Kpi {
         font-size: 12.5px;
         font-weight: 700;
         color: #fff;
-        background: linear-gradient(135deg, var(--navy-3), var(--amber-deep));
+        background: var(--brand-blue);
       }
       .cust .nm {
         font-weight: 600;
@@ -713,18 +497,18 @@ interface Kpi {
       }
       .cust .ct {
         font-size: 12px;
-        color: var(--ink-faint);
+        color: var(--t-faint);
       }
       .cust .dt {
         margin-left: auto;
         font-size: 12px;
-        color: var(--ink-soft);
+        color: var(--t-soft);
         white-space: nowrap;
       }
       .none {
         padding: 28px 20px;
         text-align: center;
-        color: var(--ink-faint);
+        color: var(--t-faint);
         font-size: 13.5px;
       }
       .none i {
@@ -738,7 +522,7 @@ interface Kpi {
         cursor: pointer;
         margin-top: 8px;
         font-weight: 700;
-        color: var(--amber-deep);
+        color: var(--brand-orange-deep);
         text-decoration: underline;
       }
 
@@ -747,9 +531,9 @@ interface Kpi {
         border-radius: 10px;
         background: linear-gradient(
           90deg,
-          var(--paper-2) 25%,
-          var(--paper) 50%,
-          var(--paper-2) 75%
+          var(--t-paper2) 25%,
+          var(--t-paper) 50%,
+          var(--t-paper2) 75%
         );
         background-size: 200% 100%;
         animation: shimmer 1.3s infinite linear;
@@ -768,9 +552,9 @@ interface Kpi {
         gap: 14px;
         padding: 18px 20px;
         border-radius: 10px;
-        border: 1px solid rgba(168, 67, 42, 0.35);
-        background: rgba(168, 67, 42, 0.07);
-        color: var(--rust);
+        border: 1px solid rgba(224, 90, 0, 0.35);
+        background: rgba(224, 90, 0, 0.07);
+        color: var(--brand-orange-deep);
         margin-bottom: 20px;
       }
       .err i {
@@ -781,10 +565,44 @@ interface Kpi {
         cursor: pointer;
         padding: 8px 16px;
         border-radius: 8px;
-        border: 1px solid var(--rust);
+        border: 1px solid var(--brand-orange-deep);
         background: var(--white);
-        color: var(--rust);
+        color: var(--brand-orange-deep);
         font-weight: 700;
+      }
+
+      /* status badges in the logo palette */
+      .badge {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 99px;
+        font-size: 11.5px;
+        font-weight: 700;
+      }
+      .badge-paid {
+        background: rgba(31, 157, 107, 0.14);
+        color: #157a52;
+      }
+      .badge-partial {
+        background: rgba(11, 99, 201, 0.13);
+        color: var(--brand-blue-deep);
+      }
+      .badge-due {
+        background: rgba(255, 106, 0, 0.16);
+        color: var(--brand-orange-deep);
+      }
+      thead th {
+        background: var(--t-paper);
+        color: var(--t-soft);
+      }
+      .hero .logo-dot {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #fff;
+        margin-right: 7px;
+        vertical-align: middle;
       }
 
       @media (max-width: 700px) {
@@ -814,7 +632,9 @@ interface Kpi {
     <!-- ============ HERO ============ -->
     <section class="hero">
       <div>
-        <span class="eyebrow">{{ todayFull }}</span>
+        <span class="eyebrow"
+          ><span class="logo-dot"></span>{{ todayFull }}</span
+        >
         <h2>{{ greeting }}</h2>
         <p>Here is a quick look at your business. Click any card to open it.</p>
       </div>
@@ -907,11 +727,11 @@ interface Kpi {
         </div>
         <div class="card-body">
           <div class="tiles">
-            <div class="tile navy">
+            <div class="tile blue">
               <small>Customers</small><b>{{ m.customers }}</b
               ><span>records this month</span>
             </div>
-            <div class="tile amber">
+            <div class="tile orange">
               <small>Purchases</small><b>{{ fmtMoney(m.purchases) }}</b
               ><span>goods bought</span>
             </div>
@@ -920,7 +740,7 @@ interface Kpi {
               ><b>{{ fmtMoney(m.paymentsReceived) }}</b
               ><span>sent by customers</span>
             </div>
-            <div class="tile rust">
+            <div class="tile deep">
               <small>Remaining Balance</small
               ><b>{{ fmtMoney(m.remainingBalance) }}</b
               ><span>incl. carried forward</span>
@@ -1204,7 +1024,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         value: String(s.totalCustomers),
         sub: 'registered accounts',
         icon: 'users',
-        tone: 'navy',
+        tone: 'blue',
         route: '/customers',
         hint: 'Open customers',
       },
@@ -1213,7 +1033,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         value: String(s.totalProducts),
         sub: 'active catalogue items',
         icon: 'boxes-stacked',
-        tone: 'amber',
+        tone: 'orange',
         route: '/products',
         hint: 'Open products & price',
       },
@@ -1222,7 +1042,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         value: String(s.totalBills),
         sub: 'invoices generated',
         icon: 'file-invoice',
-        tone: 'navy',
+        tone: 'blue',
         route: '/billinghistory',
         hint: 'Open billing history',
       },
@@ -1240,7 +1060,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         value: fmtMoney(s.totalOutstanding),
         sub: 'unpaid across all bills',
         icon: 'hourglass-half',
-        tone: 'rust',
+        tone: 'deep',
         route: '/arrears',
         hint: 'Open arrears',
       },
@@ -1249,7 +1069,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         value: fmtMoney(s.todaySales),
         sub: this.todayLabel,
         icon: 'sun',
-        tone: 'navy',
+        tone: 'blue',
         route: '/daily-history',
         hint: 'Open daily history',
       },
@@ -1258,7 +1078,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         value: fmtMoney(s.monthlySales),
         sub: this.monthLabel,
         icon: 'calendar-check',
-        tone: 'amber',
+        tone: 'orange',
         route: '/monthly',
         hint: 'Open monthly records',
       },
