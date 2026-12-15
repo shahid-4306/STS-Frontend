@@ -239,7 +239,7 @@ const MAX_ROWS = 200;
 export class CustomerSelectComponent
   implements OnInit, OnDestroy, ControlValueAccessor
 {
-  @Input() placeholder = '— Search / select customer —';
+  @Input() placeholder = ' Search / select customer ';
   /**
    * When set, the list starts with this row (e.g. "All Customers") that clears
    * the selection (value ''), and the closed box shows it while nothing is chosen.

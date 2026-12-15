@@ -125,7 +125,11 @@ import { fmtMoney } from '../../shared/format.util';
     >
       <div class="ps-msg" *ngIf="searching && !results.length">Searching…</div>
       <div class="ps-msg" *ngIf="!searching && !results.length">
-        {{ query ? 'No products match “' + query + '”.' : 'No products available.' }}
+        {{
+          query
+            ? 'No products match “' + query + '”.'
+            : 'No products available.'
+        }}
       </div>
       <div
         class="ps-opt"
@@ -136,9 +140,14 @@ import { fmtMoney } from '../../shared/format.util';
         (mouseenter)="activeIndex = i"
         (click)="choose(p)"
       >
-        <div>{{ p.description }} <span *ngIf="p.countNumber">({{ p.countNumber }})</span></div>
+        <div>
+          {{ p.description }}
+          <span *ngIf="p.countNumber">({{ p.countNumber }})</span>
+        </div>
         <div class="ps-sub">
-          {{ p.type }}<span *ngIf="p.qtyPerPacket"> · {{ p.qtyPerPacket }} / packet</span> · Rate
+          {{ p.type
+          }}<span *ngIf="p.qtyPerPacket"> · {{ p.qtyPerPacket }} / packet</span>
+          · Rate
           {{ fmtMoney(p.rate) }}
         </div>
       </div>
@@ -152,7 +161,7 @@ export class ProductSelectComponent implements OnChanges, OnDestroy {
   /** Currently selected product id ('' when none). */
   @Input() value = '';
   @Input() disabled = false;
-  @Input() placeholder = '— search / select product —';
+  @Input() placeholder = 'search / select product';
   @Output() valueChange = new EventEmitter<string>();
 
   @ViewChild('box') box?: ElementRef<HTMLInputElement>;
@@ -194,7 +203,9 @@ export class ProductSelectComponent implements OnChanges, OnDestroy {
   selectedLabel(): string {
     const p = this.products.find((x) => x._id === this.value);
     if (!p) return '';
-    return p.countNumber ? `${p.description} (${p.countNumber})` : p.description;
+    return p.countNumber
+      ? `${p.description} (${p.countNumber})`
+      : p.description;
   }
 
   openList(): void {
@@ -252,13 +263,16 @@ export class ProductSelectComponent implements OnChanges, OnDestroy {
   }
 
   private filterLocal(q: string): Product[] {
-    const terms = q
-      .toLowerCase()
-      .split(/\s+/)
-      .filter(Boolean);
+    const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
     if (!terms.length) return [...this.products];
     return this.products.filter((p) => {
-      const hay = [p.description, p.countNumber, p.type, p.qtyPerPacket, String(p.rate)]
+      const hay = [
+        p.description,
+        p.countNumber,
+        p.type,
+        p.qtyPerPacket,
+        String(p.rate),
+      ]
         .join(' ')
         .toLowerCase();
       return terms.every((t) => hay.includes(t));
@@ -287,7 +301,10 @@ export class ProductSelectComponent implements OnChanges, OnDestroy {
     }
     if (!this.open) return;
     if (e.key === 'ArrowDown') {
-      this.activeIndex = Math.min(this.activeIndex + 1, this.results.length - 1);
+      this.activeIndex = Math.min(
+        this.activeIndex + 1,
+        this.results.length - 1,
+      );
       e.preventDefault();
     } else if (e.key === 'ArrowUp') {
       this.activeIndex = Math.max(this.activeIndex - 1, 0);
@@ -307,13 +324,15 @@ export class ProductSelectComponent implements OnChanges, OnDestroy {
     const width = Math.max(r.width, 260);
     const left = Math.min(r.left, Math.max(8, window.innerWidth - width - 8));
     const below = window.innerHeight - r.bottom;
-    const top = below < 200 && r.top > below ? Math.max(8, r.top - 262) : r.bottom + 2;
+    const top =
+      below < 200 && r.top > below ? Math.max(8, r.top - 262) : r.bottom + 2;
     this.pos = { top, left, width };
   }
 
   @HostListener('document:mousedown', ['$event'])
   onDocClick(e: MouseEvent): void {
-    if (this.open && !this.host.nativeElement.contains(e.target as Node)) this.close();
+    if (this.open && !this.host.nativeElement.contains(e.target as Node))
+      this.close();
   }
 
   @HostListener('window:resize')
